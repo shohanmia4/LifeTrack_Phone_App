@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeTrack</title>
+<meta name="claude:search" content="LifeTrack is a daily planner for your phone. Tick off the five daily prayers, set a study goal and log study hours, and keep a daily routine checklist. Switch between Bangla and English. Green and gold design with a dark mode. Saves on your device and works offline.">
+<meta name="theme-color" content="#1E6B55">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#F4F6F2;--card:#fff;--ink:#10231F;--green:#1E6B55;--gold:#D6B36A;--muted:#718078;--soft:#EAF2ED;--hero:#10231F;--track:#344A42}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1613;--card:#16231F;--ink:#E8F0EC;--green:#4FB08F;--muted:#93A39B;--soft:#1F3029;--hero:#1B3A31;--track:#2E5246}}
+:root[data-theme="dark"]{--bg:#0D1613;--card:#16231F;--ink:#E8F0EC;--green:#4FB08F;--muted:#93A39B;--soft:#1F3029;--hero:#1B3A31;--track:#2E5246}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Bengali","Nirmala UI",Roboto,sans-serif;padding-bottom:96px;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+header small{display:block;color:var(--green);font-weight:700;letter-spacing:2px;font-size:12px}
+header b{font-size:17px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:inherit}
+.lang{background:var(--card);color:var(--green);font-weight:700;padding:10px 14px;border-radius:99px}
+.hero{background:var(--hero);color:#fff;border-radius:26px;padding:22px;margin-bottom:16px}
+.hero small{font-size:12px;font-weight:700}.gold{color:var(--gold)}.dim{color:#B8C8C0;font-weight:400!important}
+.hero h2{margin:8px 0 18px;font-size:22px;line-height:1.3}
+.bar{height:8px;border-radius:9px;background:var(--track);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .3s}
+.cap{color:var(--muted);font-size:12px;letter-spacing:1px;margin:18px 0 10px}
+.row{display:flex;gap:12px;margin-bottom:12px}
+.metric,.link,.item{background:var(--card);border-radius:20px;padding:16px;display:flex}
+.metric{flex:1;flex-direction:column;gap:2px}.metric svg{margin-bottom:10px}.metric b{font-size:23px}.metric span,.link span,.sub{color:var(--muted);font-size:12px}
+.link{width:100%;align-items:center;gap:12px;margin-bottom:12px}.link div{flex:1;display:flex;flex-direction:column}.link>i{color:var(--muted);font-style:normal;font-size:22px}
+svg{width:25px;height:25px;fill:currentColor;color:var(--green);flex:none}
+h1{font-size:24px;margin:6px 0 2px}.sub{font-size:14px;margin:0 0 16px}
+.item{align-items:center;gap:14px;margin-bottom:10px;border-radius:18px}.item div{flex:1;display:flex;flex-direction:column}.item b{font-size:17px}
+.num{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:700}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}
+.dark{background:var(--hero);color:#fff;border-radius:24px;padding:22px;margin-bottom:22px}.dark .big{font-size:38px;font-weight:700}
+.chips,.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px}
+.chip{border:1px solid var(--muted);border-radius:10px;padding:8px 14px}.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.btn{background:var(--green);color:#fff;font-weight:700;border-radius:99px;padding:11px 20px}.btn.o{background:none;border:1px solid var(--green);color:var(--green)}
+.add{display:flex;gap:8px;margin-bottom:14px}.add input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--muted);border-radius:12px;background:var(--card);color:var(--ink)}
+.x{color:var(--muted);font-size:20px;padding:0 6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--soft);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:14px}
+nav button.on{color:var(--green);font-weight:700}nav button.on svg{background:var(--soft);border-radius:99px;padding:4px;width:34px;height:34px}nav svg{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><small>LIFETRACK</small><b id="tag"></b></div><button class="lang" id="lang"></button></header>
+<main id="app"></main>
+</div>
+<nav><div id="nav"></div></nav>
+<script>
+const KEY = "lifetrack-v1", P = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const IC = {
+  home: '<svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="m12 21-1.5-1.3C5.400 15.400 2 12.300 2 8.500 2 5.400 4.400 3 7.500 3c1.700 0 3.400.8 4.500 2.100C13.100 3.800 14.800 3 16.500 3 19.600 3 22 5.400 22 8.500c0 3.800-3.400 6.900-8.500 11.200z"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 2 .8A3 3 0 0 1 14 4h6v14h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.400-1.400L10 14.200l7.600-7.600L19 8z"/></svg>'
+};
+const TX = {
+  en: { tag: "Make today count", nav: ["Home", "Prayer", "Study", "Routine"], focus: "TODAY’S FOCUS", focusText: "Stay consistent. Win the small moments.", progress: "YOUR DAILY PROGRESS", dash: "YOUR DASHBOARD", prayers: "PRAYERS", study: "STUDY",
+    ptT: "Prayer tracker", ptS: "Track your five daily prayers", stT: "Study session", stS: "Set a target and track your progress", prH: "Daily prayers", prS: "Check each prayer when completed", prHint: "Make time for your prayer",
+    prNote: "Note: Follow a trusted local prayer timetable for exact prayer times.", stH: "Study goals", stSub: "Build your skills every day", done: "STUDY COMPLETED", hours: "hours", target: "Daily target", targetH: "Daily target (hours)",
+    addTime: "Add completed study time", reset: "Reset", tip: "Tip: Study for 25 focused minutes, then take a 5-minute break.", rtH: "Daily routine", rtS: "Small habits. Big progress.", addTask: "Add a task", tasksDone: "tasks completed", names: P, other: "বাং" },
+  bn: { tag: "আজকের দিন, সুন্দরভাবে গুছিয়ে নিন", nav: ["হোম", "নামায", "পড়াশোনা", "রুটিন"], focus: "আজকের ফোকাস", focusText: "নিয়মিত থাকুন, ছোট ছোট লক্ষ্য পূরণ করুন।", progress: "আপনার দৈনিক অগ্রগতি", dash: "আপনার ড্যাশবোর্ড", prayers: "নামায", study: "পড়াশোনা",
+    ptT: "নামাযের ট্র্যাকার", ptS: "আজকের পাঁচ ওয়াক্তের হিসাব রাখুন", stT: "আজকের পড়াশোনা", stS: "লক্ষ্য নির্ধারণ করুন এবং অগ্রগতি দেখুন", prH: "পাঁচ ওয়াক্ত নামায", prS: "নামায আদায় হলে টিক চিহ্ন দিন", prHint: "সময়মতো আদায়ের চেষ্টা করুন",
+    prNote: "নোট: নামাযের সময় সেটিংস থেকে বা স্থানীয় নির্ভরযোগ্য সময়সূচি দেখে অনুসরণ করুন।", stH: "পড়াশোনার লক্ষ্য", stSub: "প্রতিদিন নিজের দক্ষতা বাড়ান", done: "আজ পড়েছেন", hours: "ঘণ্টা", target: "দৈনিক লক্ষ্য", targetH: "দৈনিক লক্ষ্য (ঘণ্টা)",
+    addTime: "আজকের পড়াশোনার সময় যোগ করুন", reset: "রিসেট", tip: "পরামর্শ: ২৫ মিনিট মনোযোগ দিয়ে পড়ুন, ৫ মিনিট বিরতি নিন।", rtH: "দৈনিক রুটিন", rtS: "ছোট কাজ, বড় পরিবর্তন", addTask: "নতুন কাজ যোগ করুন", tasksDone: "কাজ সম্পন্ন", names: ["ফজর", "যোহর", "আসর", "মাগরিব", "এশা"], other: "EN" }
+};
+const today = () => new Date().toLocaleDateString("en-CA");
+function load() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  s = Object.assign({ bn: true, date: "", prayers: {}, studyGoal: 3, studyDone: 0, tasks: ["Read / পড়াশোনা", "Chinese HSK practice", "Exercise", "Plan tomorrow"], checked: [] }, s || {});
+  if (s.date !== today()) { s.date = today(); s.prayers = {}; s.studyDone = 0; s.checked = []; }  // a new day starts fresh
+  return s;
+}
+let S = load(), page = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const T = () => TX[S.bn ? "bn" : "en"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nPray = () => P.filter(n => S.prayers[n]).length;
+const nDone = () => S.checked.filter(x => S.tasks.includes(x)).length;
+const frac = () => Math.min(1, (nPray() / 5 + Math.min(1, S.studyDone / Math.max(1, S.studyGoal)) + (S.tasks.length ? nDone() / S.tasks.length : 0)) / 3);
+function view(t) {
+  if (page === 0) return `<div class="hero"><small class="gold">${t.focus}</small><h2>${t.focusText}</h2><small class="dim">${t.progress}</small><div class="bar"><i style="width:${Math.round(frac() * 100)}%"></i></div></div>
+    <h3 class="cap">${t.dash}</h3><div class="row"><button class="metric" data-go="1">${IC.heart}<b>${nPray()} / 5</b><span>${t.prayers}</span></button><button class="metric" data-go="2">${IC.book}<b>${S.studyDone} / ${S.studyGoal} h</b><span>${t.study}</span></button></div>
+    <button class="link" data-go="1">${IC.heart}<div><b>${t.ptT}</b><span>${t.ptS}</span></div><i>›</i></button><button class="link" data-go="2">${IC.book}<div><b>${t.stT}</b><span>${t.stS}</span></div><i>›</i></button>`;
+  if (page === 1) return `<h1>${t.prH}</h1><p class="sub">${t.prS}</p>` + P.map((n, i) => `<label class="item"><span class="num">${i + 1}</span><div><b>${t.names[i]}</b><span class="sub">${t.prHint}</span></div><input type="checkbox" data-p="${n}" ${S.prayers[n] ? "checked" : ""}></label>`).join("") + `<p class="sub">${t.prNote}</p>`;
+  if (page === 2) return `<h1>${t.stH}</h1><p class="sub">${t.stSub}</p><div class="dark"><small class="gold">${t.done}</small><div class="big">${S.studyDone} ${t.hours}</div><div class="bar"><i style="width:${Math.min(100, S.studyDone / Math.max(1, S.studyGoal) * 100)}%"></i></div>${t.target}: ${S.studyGoal} h</div>
+    <b>${t.targetH}</b><div class="chips">${[1, 2, 3, 4, 5, 6, 8].map(n => `<button class="chip ${S.studyGoal === n ? "on" : ""}" data-goal="${n}">${n}</button>`).join("")}</div>
+    <b>${t.addTime}</b><div class="btns">${[1, 2, 3].map(h => `<button class="btn" data-add="${h}">+${h}h</button>`).join("")}<button class="btn o" data-reset>${t.reset}</button></div><p class="sub">${t.tip}</p>`;
+  return `<h1>${t.rtH}</h1><p class="sub">${t.rtS}</p><div class="add"><input id="newTask" placeholder="${t.addTask}" maxlength="80"><button class="btn" id="addTask" aria-label="+">+</button></div>
+    <b style="color:var(--green)">${nDone()} / ${S.tasks.length} ${t.tasksDone}</b><div class="bar" style="background:var(--soft)"><i style="width:${S.tasks.length ? nDone() / S.tasks.length * 100 : 0}%;background:var(--green)"></i></div>` +
+    S.tasks.map((k, i) => `<label class="item"><input type="checkbox" data-t="${i}" ${S.checked.includes(k) ? "checked" : ""}><div><b style="font-size:16px;font-weight:500">${esc(k)}</b></div><button class="x" data-del="${i}" aria-label="Delete">×</button></label>`).join("");
+}
+function render() {
+  const t = T(), keep = document.activeElement && document.activeElement.id === "newTask";
+  document.documentElement.lang = S.bn ? "bn" : "en";
+  document.getElementById("tag").textContent = t.tag; document.getElementById("lang").textContent = t.other;
+  document.getElementById("nav").innerHTML = [IC.home, IC.heart, IC.book, IC.check].map((ic, i) => `<button class="${page === i ? "on" : ""}" data-go="${i}">${ic}<span>${t.nav[i]}</span></button>`).join("");
+  document.getElementById("app").innerHTML = view(t); if (keep) document.getElementById("newTask").focus();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go],[data-goal],[data-add],[data-reset],[data-del],#addTask,#lang"); if (!b) return;
+  if (b.id === "lang") S.bn = !S.bn;
+  else if (b.dataset.go !== undefined) { page = +b.dataset.go; window.scrollTo(0, 0); }
+  else if (b.dataset.goal) S.studyGoal = +b.dataset.goal;
+  else if (b.dataset.add) S.studyDone = Math.min(24, S.studyDone + +b.dataset.add);
+  else if (b.dataset.reset !== undefined) S.studyDone = 0;
+  else if (b.dataset.del !== undefined) { const k = S.tasks[+b.dataset.del]; S.tasks.splice(+b.dataset.del, 1); S.checked = S.checked.filter(x => x !== k); }
+  else if (b.id === "addTask") { const v = document.getElementById("newTask").value.trim(); if (!v) return; if (!S.tasks.includes(v)) S.tasks.push(v); }
+  save(); render();
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.p) S.prayers[el.dataset.p] = el.checked;
+  else if (el.dataset.t !== undefined) { const k = S.tasks[+el.dataset.t]; S.checked = el.checked ? [...new Set([...S.checked, k])] : S.checked.filter(x => x !== k); }
+  else return;
+  save(); render();
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "newTask") document.getElementById("addTask").click(); });
+render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
